@@ -35,7 +35,7 @@
   --text-primary: hsl(0, 0%, 20%);
   --text-secondary: hsl(0, 0%, 45%);
   --border-color: hsl(0, 0%, 88%);
-  --accent-color: #667eea;
+  --accent-color: #4353c9;
 
   /* Spacing */
   --spacing-xs: 0.25rem;
@@ -101,7 +101,89 @@
   --text-primary: hsl(0, 0%, 95%);
   --text-secondary: hsl(0, 0%, 70%);
   --border-color: hsl(0, 0%, 25%);
-  --accent-color: #8b9cff;
+  --accent-color: #a3b1ff;
+}
+
+/* =====================================================
+   SLEEK BENTO STUDIO THEME TOKENS (Light & Dark Modes)
+   ===================================================== */
+[data-style="bento"] {
+  --bento-bg: #f4f4f6;
+  --bento-surface: #ffffff;
+  --bento-surface-elevated: #ececf0;
+  --bento-border: rgba(15, 23, 42, 0.1);
+  --bento-border-strong: rgba(15, 23, 42, 0.18);
+  --bento-accent: #d97706;
+  --bento-accent-hover: #b45309;
+  --bento-accent-soft: rgba(217, 119, 6, 0.12);
+  --bento-accent-text: #ffffff;
+  --bento-emerald: #059669;
+  --bento-emerald-soft: rgba(5, 150, 105, 0.12);
+
+  --color-primary: var(--bento-accent);
+  --color-primary-hover: var(--bento-accent-hover);
+  --color-primary-light: var(--bento-accent-soft);
+  --color-success: #059669;
+  --color-success-light: rgba(5, 150, 105, 0.12);
+  --color-danger: #dc2626;
+  --color-danger-light: rgba(220, 38, 38, 0.1);
+
+  --color-bg-primary: var(--bento-surface);
+  --color-bg-secondary: var(--bento-bg);
+  --color-bg-tertiary: var(--bento-surface-elevated);
+  --bg-primary: var(--bento-bg);
+  --bg-secondary: var(--bento-surface);
+
+  --color-text-primary: #111115;
+  --color-text-secondary: #52525b;
+  --color-text-tertiary: #71717a;
+  --text-primary: #111115;
+  --text-secondary: #52525b;
+
+  --color-border: var(--bento-border);
+  --color-border-hover: var(--bento-border-strong);
+  --border-color: var(--bento-border);
+  --accent-color: var(--bento-accent);
+  --radius-bento: 16px;
+}
+
+[data-style="bento"][data-theme="dark"] {
+  --bento-bg: #0a0a0c;
+  --bento-surface: #141418;
+  --bento-surface-elevated: #1b1b21;
+  --bento-border: rgba(255, 255, 255, 0.09);
+  --bento-border-strong: rgba(255, 255, 255, 0.18);
+  --bento-accent: #f59e0b;
+  --bento-accent-hover: #fbbf24;
+  --bento-accent-soft: rgba(245, 158, 11, 0.14);
+  --bento-accent-text: #0a0a0c;
+  --bento-emerald: #10b981;
+  --bento-emerald-soft: rgba(16, 185, 129, 0.14);
+
+  --color-primary: var(--bento-accent);
+  --color-primary-hover: var(--bento-accent-hover);
+  --color-primary-light: var(--bento-accent-soft);
+  --color-success: #10b981;
+  --color-success-light: rgba(16, 185, 129, 0.14);
+  --color-danger: #f87171;
+  --color-danger-light: rgba(248, 113, 113, 0.12);
+
+  --color-bg-primary: var(--bento-surface);
+  --color-bg-secondary: var(--bento-bg);
+  --color-bg-tertiary: var(--bento-surface-elevated);
+  --bg-primary: var(--bento-bg);
+  --bg-secondary: var(--bento-surface);
+
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #71717a;
+  --text-primary: #f8fafc;
+  --text-secondary: #a1a1aa;
+
+  --color-border: var(--bento-border);
+  --color-border-hover: var(--bento-border-strong);
+  --border-color: var(--bento-border);
+  --accent-color: var(--bento-accent);
 }
 
 /* Reset & Base Styles */
@@ -116,15 +198,16 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: var(--theme-body-font, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif);
   background: var(--color-bg-secondary);
   color: var(--color-text-primary);
   line-height: 1.6;
   min-height: 100vh;
+  overflow-x: clip;
   transition: background var(--transition-base), color var(--transition-base);
 }
 
@@ -145,17 +228,7 @@ h6 {
   line-height: 1.2;
   margin-bottom: var(--spacing-md);
   color: var(--color-text-primary);
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: 'Playfair Display', serif;
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--theme-heading-font, 'Playfair Display', serif);
 }
 
 h1 {
@@ -184,7 +257,7 @@ p {
   padding: 1rem 2rem;
   font-size: 0.875rem;
   font-weight: 600;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--theme-body-font, 'Inter', sans-serif);
   text-transform: uppercase;
   letter-spacing: 0.15em;
   border: 2px solid transparent;
@@ -467,4 +540,71 @@ p {
 .retry-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+/* Bento Global Base Overrides */
+[data-style="bento"] body {
+  font-family: var(--theme-body-font, 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+  background: var(--bento-bg);
+  color: var(--text-primary);
+}
+
+[data-style="bento"] h1,
+[data-style="bento"] h2,
+[data-style="bento"] h3,
+[data-style="bento"] h4,
+[data-style="bento"] h5,
+[data-style="bento"] h6 {
+  font-family: var(--theme-heading-font, 'Plus Jakarta Sans', 'Inter', sans-serif);
+  letter-spacing: -0.02em;
+}
+
+[data-style="bento"] .btn {
+  border-radius: 10px;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-family: var(--theme-body-font, 'Plus Jakarta Sans', 'Inter', sans-serif);
+  padding: 0.75rem 1.4rem;
+  font-size: 0.92rem;
+}
+
+[data-style="bento"] .btn-primary {
+  background: var(--bento-accent);
+  color: var(--bento-accent-text);
+  border-color: var(--bento-accent);
+}
+
+[data-style="bento"] .btn-primary:hover {
+  background: var(--bento-accent-hover);
+  border-color: var(--bento-accent-hover);
+  color: var(--bento-accent-text);
+}
+
+[data-style="bento"] .btn-secondary {
+  background: var(--bento-surface-elevated);
+  color: var(--text-primary);
+  border-color: var(--bento-border-strong);
+}
+
+[data-style="bento"] .btn-secondary:hover {
+  background: var(--bento-surface);
+  border-color: var(--bento-accent);
+  color: var(--text-primary);
+}
+
+[data-style="bento"] .form-input {
+  border-radius: 10px;
+  background: var(--bento-bg);
+}
+
+[data-style="bento"] .retry-btn {
+  background: var(--bento-accent);
+  color: var(--bento-accent-text);
+  border-radius: 10px;
+}
+
+[data-style="bento"] .not-found-card {
+  border-radius: var(--radius-bento);
+  background: var(--bento-surface);
+  border-color: var(--bento-border);
 }

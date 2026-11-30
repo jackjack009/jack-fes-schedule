@@ -15,3 +15,13 @@
     transition: width 0.1s ease-out;
     box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
 }
+
+[data-style="bento"] .scroll-progress-container {
+    background: transparent;
+    height: 2px;
+}
+
+[data-style="bento"] .scroll-progress-bar {
+    background: var(--bento-accent);
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+}

@@ -7,6 +7,7 @@ import MongoStore from 'connect-mongo';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.js';
 import dateRoutes from './routes/dates.js';
+import settingsRoutes from './routes/settings.js';
 import { syncGoogleSheets } from './services/sheetSync.js';
 import Admin from './models/Admin.js';
 import dns from 'dns';
@@ -96,6 +97,7 @@ const startServer = async () => {
         // Routes
         app.use('/api/auth', authRoutes);
         app.use('/api/dates', dateRoutes);
+        app.use('/api/settings', settingsRoutes);
 
         // Seed default admin only if it does not exist yet
         const existingAdmin = await Admin.findOne({ username: adminUsername });

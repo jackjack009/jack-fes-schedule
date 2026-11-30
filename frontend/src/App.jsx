@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
+import { StyleProvider } from './context/StyleContext';
 import { DataProvider } from './context/DataContext';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollProgress from './components/ScrollProgress';
@@ -43,13 +44,15 @@ function AppContent() {
 function App() {
     return (
         <ThemeProvider>
-            <DataProvider>
-                <Router>
-                    <ScrollToTop />
-                    <ScrollProgress />
-                    <AppContent />
-                </Router>
-            </DataProvider>
+            <StyleProvider>
+                <DataProvider>
+                    <Router>
+                        <ScrollToTop />
+                        <ScrollProgress />
+                        <AppContent />
+                    </Router>
+                </DataProvider>
+            </StyleProvider>
         </ThemeProvider>
     );
 }

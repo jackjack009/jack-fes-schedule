@@ -45,7 +45,7 @@
 }
 
 .hero-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--theme-heading-font, 'Playfair Display', serif);
     font-size: clamp(2.5rem, 6vw, 5rem);
     font-weight: 700;
     line-height: 1.1;
@@ -84,7 +84,7 @@
     letter-spacing: 0.15em;
     font-size: 0.75rem;
     font-weight: 600;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--theme-body-font, 'Inter', sans-serif);
     border: 2px solid currentColor;
     transition: all 0.3s ease;
 }
@@ -197,7 +197,7 @@
 }
 
 .section-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--theme-heading-font, 'Playfair Display', serif);
     font-size: clamp(2.5rem, 5vw, 4rem);
     font-weight: 700;
     margin: 0;
@@ -241,7 +241,7 @@
 }
 
 .about-greeting {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--theme-heading-font, 'Playfair Display', serif);
     font-size: 2rem;
     font-style: italic;
     margin-bottom: 1.5rem;
@@ -249,10 +249,10 @@
 
 .about-bio {
     line-height: 1.8;
-    opacity: 0.8;
-    margin-bottom: 3rem;
-    font-size: 1.125rem;
-    text-align: justify;
+    opacity: 0.85;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+    text-align: left;
 }
 
 .about-stats {
@@ -270,7 +270,7 @@
 }
 
 .stat-number {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--theme-heading-font, 'Playfair Display', serif);
     font-size: 2.5rem;
     font-weight: 700;
 }
@@ -327,12 +327,15 @@
 }
 
 .service-icon {
-    font-size: 3.5rem;
     margin-bottom: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
 }
 
 .service-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--theme-heading-font, 'Playfair Display', serif);
     font-size: 1.5rem;
     margin-bottom: 1rem;
 }
@@ -362,7 +365,7 @@
 }
 
 .cta-title {
-    font-family: 'Playfair Display', serif;
+    font-family: var(--theme-heading-font, 'Playfair Display', serif);
     font-size: clamp(2rem, 5vw, 3.5rem);
     font-weight: 700;
     margin-bottom: 1rem;
@@ -384,13 +387,13 @@
 
 .cta-button {
     display: inline-block;
-    padding: 1rem 3rem;
+    padding: 1rem 2.5rem;
     text-decoration: none;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.15em;
     font-size: 0.75rem;
     font-weight: 600;
-    border: 1px solid currentColor;
+    border: 2px solid currentColor;
     transition: all 0.3s ease;
 }
 
@@ -448,6 +451,20 @@
 @media (max-width: 768px) {
     .hero-section {
         padding: 3rem 1.5rem;
+        min-height: auto;
+    }
+
+    .scroll-indicator {
+        display: none;
+    }
+
+    .hero-title {
+        font-size: 2.75rem;
+    }
+
+    .section-title,
+    .cta-title {
+        font-size: 1.85rem;
     }
 
     .hero-subtitle {
@@ -500,5 +517,438 @@
 
     .cta-button {
         width: 100%;
+    }
+}
+
+/* =====================================================
+   SLEEK BENTO LANDING PAGE STYLES
+   ===================================================== */
+.bento-landing {
+    padding: 2rem 1.5rem 4rem;
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4.5rem;
+}
+
+.bento-card {
+    background: var(--bento-surface);
+    border: 1px solid var(--bento-border);
+    border-radius: var(--radius-bento);
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.bento-hero-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.bento-hero-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1.25rem;
+    align-items: stretch;
+}
+
+.bento-hero-main {
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.bento-pill-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    background: var(--bento-accent-soft);
+    color: var(--bento-accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 1.5rem;
+}
+
+.bento-hero-title {
+    font-size: clamp(2.4rem, 4.5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.08;
+    margin-bottom: 1.25rem;
+    color: var(--text-primary);
+}
+
+.bento-hero-title span {
+    color: var(--bento-accent);
+}
+
+.bento-hero-desc {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+    max-width: 520px;
+    margin-bottom: 2rem;
+}
+
+.bento-hero-actions {
+    display: flex;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.bento-hero-photo {
+    overflow: hidden;
+    padding: 0;
+    min-height: 460px;
+    max-height: 560px;
+}
+
+.bento-hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* 3-Card Bento Strip */
+.bento-strip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+
+.bento-strip-card {
+    padding: 1.5rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+a.bento-strip-card:hover {
+    border-color: var(--bento-accent);
+    transform: translateY(-2px);
+}
+
+.bento-strip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bento-strip-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.bento-accent-icon {
+    color: var(--bento-accent);
+}
+
+.bento-strip-value {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.bento-status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.bento-status-dot.open {
+    background: var(--bento-emerald);
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+}
+
+.bento-status-dot.full {
+    background: var(--bento-accent);
+}
+
+.bento-strip-sub {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.bento-progress-track {
+    margin-top: auto;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bento-surface-elevated);
+    overflow: hidden;
+}
+
+.bento-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--bento-accent);
+}
+
+.bento-inline-link {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--bento-accent);
+}
+
+.bento-quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.bento-mini-pill {
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: var(--bento-surface-elevated);
+    border: 1px solid var(--bento-border);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.bento-mini-pill:hover {
+    background: var(--bento-accent);
+    color: var(--bento-accent-text);
+    border-color: var(--bento-accent);
+}
+
+/* Bento Sections */
+.bento-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.bento-section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.bento-section-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--bento-accent);
+}
+
+.bento-section-title {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 800;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+/* Bento About */
+.bento-about-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 1.3fr;
+    gap: 1.25rem;
+    align-items: stretch;
+}
+
+.bento-about-photo {
+    overflow: hidden;
+    min-height: 360px;
+}
+
+.bento-about-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.bento-about-right {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.bento-about-bio-card {
+    padding: 2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.bento-bio-text {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.bento-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+
+.bento-stat-card {
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.bento-stat-num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--bento-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.bento-stat-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Bento Services */
+.bento-services-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+}
+
+.bento-service-card {
+    padding: 1.75rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.bento-service-card:hover {
+    border-color: var(--bento-accent);
+    transform: translateY(-3px);
+}
+
+.bento-service-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--bento-accent-soft);
+    color: var(--bento-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.25rem;
+}
+
+.bento-service-card h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.bento-service-card p {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* Bento CTA */
+.bento-cta-card {
+    padding: 3.25rem 2rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    background: radial-gradient(circle at top center, var(--bento-accent-soft), transparent 65%), var(--bento-surface);
+}
+
+.bento-cta-card h2 {
+    font-size: clamp(1.65rem, 3vw, 2.4rem);
+    margin: 0;
+}
+
+.bento-cta-card p {
+    color: var(--text-secondary);
+    max-width: 560px;
+    margin: 0 0 0.5rem;
+}
+
+.bento-cta-actions {
+    display: flex;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+@media (max-width: 1024px) {
+    .bento-hero-grid,
+    .bento-about-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bento-strip-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bento-services-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .bento-landing {
+        padding: 1.25rem 1rem 3rem;
+        gap: 3rem;
+    }
+
+    .bento-hero-main {
+        padding: 1.75rem;
+    }
+
+    .bento-hero-photo {
+        min-height: 320px;
+        max-height: 400px;
+    }
+
+    .bento-hero-actions,
+    .bento-cta-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .bento-hero-actions .btn,
+    .bento-cta-actions .btn {
+        width: 100%;
+    }
+
+    .bento-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .bento-services-grid {
+        grid-template-columns: 1fr;
     }
 }

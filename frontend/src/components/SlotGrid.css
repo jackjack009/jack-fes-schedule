@@ -156,7 +156,7 @@
     color: var(--text-primary);
     text-align: center;
     line-height: 1.6;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--theme-body-font, 'Inter', sans-serif);
     letter-spacing: 0.01em;
     padding: 1.5rem 2rem;
     border: 2px solid var(--color-border);
@@ -194,7 +194,7 @@
     font-weight: 700;
     color: var(--text-primary);
     margin-bottom: 0.5rem;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--theme-body-font, 'Inter', sans-serif);
 }
 
 .slot-status {
@@ -281,6 +281,19 @@
         max-width: 100%;
         min-width: 0;
         width: 100%;
+        align-items: flex-start;
+    }
+
+    .slot-grid-note-header {
+        justify-content: flex-start;
+    }
+
+    .slot-grid-note-content {
+        text-align: left;
+    }
+
+    .slot-grid-body.is-full-slot {
+        max-height: 260px;
     }
 
     .slot-grid-header h3 {
@@ -372,7 +385,7 @@
     font-weight: 800;
     color: var(--text-primary, #111);
     margin: 0 0 0.75rem;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--theme-heading-font, 'Inter', sans-serif);
 }
 
 .slot-popup-msg {
@@ -416,4 +429,80 @@
     background: linear-gradient(135deg, #00b2ff 0%, #a033ff 100%);
     color: #fff;
 }
-.slot-popup-btn--msg:hover { opacity: 0.92; }
+.slot-popup-btn--msg:hover { opacity: 0.92; }
+
+/* =====================================================
+   SLEEK BENTO SLOT GRID OVERRIDES
+   ===================================================== */
+[data-style="bento"] .slot-grid {
+    background: var(--bento-surface);
+    border: 1px solid var(--bento-border);
+    border-radius: var(--radius-bento);
+}
+
+[data-style="bento"] .slot-grid-header {
+    background: var(--bento-surface);
+    border-bottom: 1px solid var(--bento-border);
+}
+
+[data-style="bento"] .slot-grid-note {
+    background: var(--bento-accent-soft);
+    border-color: var(--bento-accent);
+    border-radius: 12px;
+}
+
+[data-style="bento"] .slot-grid-note-title {
+    color: var(--bento-accent);
+}
+
+[data-style="bento"] .legend-dot.available {
+    background: var(--bento-emerald);
+}
+
+[data-style="bento"] .slot-item {
+    border-radius: 12px;
+    padding: 1.05rem 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+[data-style="bento"] .slot-item.available {
+    background: var(--bento-emerald-soft);
+    border-color: rgba(16, 185, 129, 0.28);
+}
+
+[data-style="bento"] .slot-item.available:hover {
+    border-color: var(--bento-emerald);
+    transform: translateY(-2px);
+}
+
+[data-style="bento"] .slot-item.unavailable {
+    background: var(--bento-bg);
+    border-color: var(--bento-border);
+    opacity: 0.45;
+}
+
+[data-style="bento"] .status-badge.success {
+    color: var(--bento-emerald);
+}
+
+[data-style="bento"] .slot-grid-empty {
+    background: var(--bento-surface);
+    border-radius: var(--radius-bento);
+    border: 1px solid var(--bento-border);
+}
+
+[data-style="bento"] .slot-popup-card {
+    background: var(--bento-surface);
+    border-color: var(--bento-border-strong);
+    border-radius: var(--radius-bento);
+}
+
+[data-style="bento"] .slot-popup-icon {
+    color: var(--bento-accent);
+}
+
+[data-style="bento"] .full-slot-text {
+    border-radius: 14px;
+    background: var(--bento-surface);
+    border-color: var(--bento-border-strong);
+}

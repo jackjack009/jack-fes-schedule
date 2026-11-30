@@ -29,4 +29,10 @@ export const datesAPI = {
     sync: () => api.post('/dates/sync')
 };
 
+// Settings API
+export const settingsAPI = {
+    get: () => api.get('/settings'),
+    update: (data) => api.put('/settings', data)
+};
+
 export default api;

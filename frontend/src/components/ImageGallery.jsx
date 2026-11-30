@@ -1,7 +1,49 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { useStyle } from '../context/StyleContext';
 import './ImageGallery.css';
 
+const SAMPLE_CATEGORIES = [
+    { key: 'fes', label: 'Fes', to: '/samples/fes' },
+    { key: 'design', label: 'Design', to: '/samples/design' },
+    { key: 'shoot', label: 'Shoot', to: '/samples/shoot' },
+    { key: 'ky-yeu', label: 'Kỷ Yếu', to: '/samples/ky-yeu' }
+];
+
+const GALLERY_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+const memoryGalleryCache = new Map();
+
+const readGalleryCache = (folderId) => {
+    const mem = memoryGalleryCache.get(folderId);
+    if (mem && Date.now() - mem.fetchedAt < GALLERY_CACHE_TTL_MS) {
+        return mem;
+    }
+    try {
+        const raw = sessionStorage.getItem(`drive_gallery_${folderId}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Date.now() - parsed.fetchedAt < GALLERY_CACHE_TTL_MS) {
+            memoryGalleryCache.set(folderId, parsed);
+            return parsed;
+        }
+    } catch {
+        // ignore storage errors
+    }
+    return null;
+};
+
+const writeGalleryCache = (folderId, payload) => {
+    const entry = { ...payload, fetchedAt: Date.now() };
+    memoryGalleryCache.set(folderId, entry);
+    try {
+        sessionStorage.setItem(`drive_gallery_${folderId}`, JSON.stringify(entry));
+    } catch {
+        // ignore quota errors
+    }
+};
+
 const ImageGallery = ({ folder, title, driveUrl }) => {
+    const { style } = useStyle();
     const [images, setImages] = useState([]);
     const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
@@ -13,6 +55,7 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
     const [hoveredImage, setHoveredImage] = useState(null);
     const [failedImages, setFailedImages] = useState({});
     const [lightboxFailed, setLightboxFailed] = useState(false);
+    const [lightboxLoading, setLightboxLoading] = useState(false);
 
     const sentinelRef = useRef(null);
     const nextPageTokenRef = useRef(null);
@@ -42,19 +85,33 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
         }))
     ), [title]);
 
-    const fetchImagesFromDrive = async (url) => {
-        setLoading(true);
+    const fetchImagesFromDrive = async (url, forceRefresh = false) => {
         setError(null);
-        setNextPageToken(null);
-        nextPageTokenRef.current = null;
-        setHasMore(false);
 
         try {
             const folderId = extractFolderId(url);
 
             if (!folderId) {
+                setLoading(false);
                 throw new Error('Sai URL rồi, vui lòng nhắn tin cho JackJack');
             }
+
+            if (!forceRefresh) {
+                const cached = readGalleryCache(folderId);
+                if (cached && Array.isArray(cached.images) && cached.images.length > 0) {
+                    setImages(cached.images);
+                    setNextPageToken(cached.nextPageToken || null);
+                    nextPageTokenRef.current = cached.nextPageToken || null;
+                    setHasMore(Boolean(cached.nextPageToken));
+                    setLoading(false);
+                    return;
+                }
+            }
+
+            setLoading(true);
+            setNextPageToken(null);
+            nextPageTokenRef.current = null;
+            setHasMore(false);
 
             const apiKey = import.meta.env.VITE_GOOGLE_DRIVE_API_KEY;
 
@@ -82,12 +139,14 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
             }
 
             if (data.files && data.files.length > 0) {
-                setImages(mapDriveFiles(data.files));
+                const mapped = mapDriveFiles(data.files);
                 const nextToken = data.nextPageToken || null;
+                setImages(mapped);
                 setNextPageToken(nextToken);
                 nextPageTokenRef.current = nextToken;
                 setHasMore(Boolean(nextToken));
                 setError(null);
+                writeGalleryCache(folderId, { images: mapped, nextPageToken: nextToken });
             } else {
                 setImages([]);
                 setNextPageToken(null);
@@ -137,12 +196,16 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
             }
 
             if (data.files && data.files.length > 0) {
-                setImages((prevImages) => [
-                    ...prevImages,
-                    ...mapDriveFiles(data.files, prevImages.length)
-                ]);
-
                 const nextToken = data.nextPageToken || null;
+                setImages((prevImages) => {
+                    const updated = [
+                        ...prevImages,
+                        ...mapDriveFiles(data.files, prevImages.length)
+                    ];
+                    writeGalleryCache(folderId, { images: updated, nextPageToken: nextToken });
+                    return updated;
+                });
+
                 setNextPageToken(nextToken);
                 nextPageTokenRef.current = nextToken;
                 setHasMore(Boolean(nextToken));
@@ -269,6 +332,7 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
     // Lock body scroll & preload adjacent lightbox images
     useEffect(() => {
         setLightboxFailed(false);
+        setLightboxLoading(lightboxOpen);
         if (!lightboxOpen) return;
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
@@ -319,6 +383,7 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
 
     const handleLightboxImageError = (e, image) => {
         if (!driveUrl) {
+            setLightboxLoading(false);
             setLightboxFailed(true);
             return;
         }
@@ -330,6 +395,7 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
         ].filter(Boolean);
 
         advanceImageFallback(e, candidates, () => {
+            setLightboxLoading(false);
             setLightboxFailed(true);
         });
     };
@@ -366,7 +432,19 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
         <div className="gallery-page">
             <div className="gallery-header">
                 <h1>{title}</h1>
-                {/* <p>Ngó sample của Jack Jack chụp {title.toLowerCase()}</p> */}
+                {style === 'bento' && (
+                    <nav className="gallery-category-pills" aria-label="Album categories">
+                        {SAMPLE_CATEGORIES.map((cat) => (
+                            <Link
+                                key={cat.key}
+                                to={cat.to}
+                                className={`gallery-category-pill ${folder === cat.key ? 'active' : ''}`}
+                            >
+                                {cat.label}
+                            </Link>
+                        ))}
+                    </nav>
+                )}
             </div>
 
             {loading ? (
@@ -381,7 +459,7 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
                         <button
                             type="button"
                             className="retry-btn"
-                            onClick={() => fetchImagesFromDrive(driveUrl)}
+                            onClick={() => fetchImagesFromDrive(driveUrl, true)}
                         >
                             Thử lại
                         </button>
@@ -504,14 +582,22 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
                                 <span className="gallery-error-text">Không tải được ảnh kích thước lớn</span>
                             </div>
                         ) : (
-                            <img
-                                key={images[currentImageIndex].id}
-                                src={images[currentImageIndex].src}
-                                alt={images[currentImageIndex].alt}
-                                className="lightbox-image"
-                                referrerPolicy="no-referrer"
-                                onError={(e) => handleLightboxImageError(e, images[currentImageIndex])}
-                            />
+                            <div className="lightbox-media-frame">
+                                {lightboxLoading && (
+                                    <div className="lightbox-spinner" aria-label="Đang tải ảnh">
+                                        <div className="spinner-sm"></div>
+                                    </div>
+                                )}
+                                <img
+                                    key={images[currentImageIndex].id}
+                                    src={images[currentImageIndex].src}
+                                    alt={images[currentImageIndex].alt}
+                                    className={`lightbox-image ${lightboxLoading ? 'is-loading' : ''}`}
+                                    referrerPolicy="no-referrer"
+                                    onLoad={() => setLightboxLoading(false)}
+                                    onError={(e) => handleLightboxImageError(e, images[currentImageIndex])}
+                                />
+                            </div>
                         )}
                         <div className="lightbox-caption">
                             {/* {images[currentImageIndex].alt} */}
