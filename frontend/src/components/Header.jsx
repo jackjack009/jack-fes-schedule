@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { SunIcon, MoonIcon } from './Icons';
 import './Header.css';
 
 const Header = () => {
@@ -128,8 +129,8 @@ const Header = () => {
                         Giá/Contact
                     </Link>
 
-                    <button onClick={toggleTheme} className="theme-toggle" aria-label="Toggle theme">
-                        {theme === 'light' ? '🌙' : '☀️'}
+                    <button onClick={toggleTheme} className="theme-toggle" aria-label="Toggle theme" title={theme === 'light' ? 'Chuyển sang Dark Mode' : 'Chuyển sang Light Mode'}>
+                        {theme === 'light' ? <MoonIcon size={18} /> : <SunIcon size={18} />}
                     </button>
                 </nav>
 

@@ -17,7 +17,7 @@
 
 .not-found-code {
     display: block;
-    font-family: 'Playfair Display', serif;
+    font-family: var(--theme-heading-font, 'Playfair Display', serif);
     font-size: 5rem;
     font-weight: 700;
     line-height: 1;

@@ -28,6 +28,13 @@
     color: var(--color-text-secondary);
 }
 
+.admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
 .admin-content {
     max-width: 1400px;
     margin: 0 auto;
@@ -198,6 +205,7 @@
 .modal-overlay {
     position: fixed;
     inset: 0;
+    padding: 1rem;
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
     display: flex;
@@ -652,4 +660,33 @@
     .empty-icon {
         font-size: 2.5rem;
     }
+}
+
+/* =====================================================
+   SLEEK BENTO ADMIN OVERRIDES
+   ===================================================== */
+[data-style="bento"] .admin-header,
+[data-style="bento"] .admin-controls,
+[data-style="bento"] .draggable-date-list,
+[data-style="bento"] .slot-management,
+[data-style="bento"] .modal-card,
+[data-style="bento"] .login-card,
+[data-style="bento"] .empty-state {
+    background: var(--bento-surface);
+    border: 1px solid var(--bento-border);
+    border-radius: var(--radius-bento);
+}
+
+[data-style="bento"] .slot-management-header {
+    background: var(--bento-surface);
+    border-bottom: 1px solid var(--bento-border);
+}
+
+[data-style="bento"] .draggable-date-item,
+[data-style="bento"] .admin-slot-item {
+    border-radius: 12px;
+}
+
+[data-style="bento"] .alert {
+    border-radius: 12px;
 }

@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
+import { useStyle } from '../context/StyleContext';
+import { getSafeHref } from '../config/defaultContent';
+import { ClockIcon, CalendarIcon } from './Icons';
 import './SlotGrid.css';
 
-const FB_PAGE   = 'https://www.facebook.com/jackjack00900/';
-const MESSENGER = 'https://m.me/jackjack00900';
-
 const SlotGrid = ({ selectedDate }) => {
+    const { siteContent } = useStyle();
+    const fbPage = getSafeHref(siteContent.contact?.facebookUrl, 'https://www.facebook.com/jackjack00900/');
+    const slotPopupMsg = siteContent.calendar?.slotPopupMessage;
+    const defaultFullSlotMsg = siteContent.calendar?.defaultFullSlotMessage;
     const [activeSlot, setActiveSlot] = useState(null); // slot object | null
 
     const openPopup  = (slot) => setActiveSlot(slot);
@@ -23,9 +27,9 @@ const SlotGrid = ({ selectedDate }) => {
         return (
             <div className="slot-grid-empty">
                 <div className="slot-grid-empty-content">
-                    <span className="empty-icon">📅</span>
-                    <h3>Select a Date</h3>
-                    <p>Choose a date from the list to view available time slots</p>
+                    <span className="empty-icon"><CalendarIcon size={40} /></span>
+                    <h3>Chọn một ngày</h3>
+                    <p>Chọn ngày từ danh sách bên cạnh để xem các khung giờ trống</p>
                 </div>
             </div>
         );
@@ -45,15 +49,15 @@ const SlotGrid = ({ selectedDate }) => {
                     <div className="slot-popup-card" onClick={(e) => e.stopPropagation()}>
                         <button className="slot-popup-close" onClick={closePopup} aria-label="Close">×</button>
 
-                        <div className="slot-popup-icon">🕐</div>
+                        <div className="slot-popup-icon"><ClockIcon size={32} /></div>
                         <p className="slot-popup-time">{activeSlot.time}</p>
                         <p className="slot-popup-msg">
-                            Slot này còn, muốn book thì nhắn thằng Jack liền!
+                            {slotPopupMsg}
                         </p>
 
                         <div className="slot-popup-actions">
                             <a
-                                href={FB_PAGE}
+                                href={fbPage}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="slot-popup-btn slot-popup-btn--fb"
@@ -82,7 +86,10 @@ const SlotGrid = ({ selectedDate }) => {
             <div className="slot-grid">
                 <div className="slot-grid-header">
                     <div className="slot-grid-header-info">
-                        <h3>🕐 Lịch cho {selectedDate.name}</h3>
+                        <h3>
+                            <ClockIcon size={20} />
+                            <span>Lịch cho {selectedDate.name}</span>
+                        </h3>
                         <div className="slot-grid-legend">
                             <div className="legend-item">
                                 <span className="legend-dot available"></span>
@@ -108,19 +115,19 @@ const SlotGrid = ({ selectedDate }) => {
                     )}
                 </div>
 
-                <div className="slot-grid-body">
-                    <div className="slot-grid-items">
+                <div className={`slot-grid-body ${selectedDate.fullSlot ? 'is-full-slot' : ''}`}>
+                    <div className="slot-grid-items" aria-hidden={selectedDate.fullSlot || undefined}>
                         {selectedDate.slots.map((slot, index) => (
                             <div
                                 key={slot._id}
-                                role={slot.available ? 'button' : undefined}
-                                tabIndex={slot.available ? 0 : undefined}
-                                aria-disabled={!slot.available}
+                                role={slot.available && !selectedDate.fullSlot ? 'button' : undefined}
+                                tabIndex={slot.available && !selectedDate.fullSlot ? 0 : undefined}
+                                aria-disabled={!slot.available || selectedDate.fullSlot}
                                 className={`slot-item ${slot.available ? 'available' : 'unavailable'}`}
                                 style={{ animationDelay: `${index * 20}ms` }}
-                                onClick={() => slot.available && openPopup(slot)}
+                                onClick={() => slot.available && !selectedDate.fullSlot && openPopup(slot)}
                                 onKeyDown={(e) => {
-                                    if (slot.available && (e.key === 'Enter' || e.key === ' ')) {
+                                    if (slot.available && !selectedDate.fullSlot && (e.key === 'Enter' || e.key === ' ')) {
                                         e.preventDefault();
                                         openPopup(slot);
                                     }
@@ -140,11 +147,8 @@ const SlotGrid = ({ selectedDate }) => {
 
                     {selectedDate.fullSlot && (
                         <div className="full-slot-overlay">
-                            <p className="full-slot-text">
-                                {selectedDate.fullSlotMessage
-                                    ? selectedDate.fullSlotMessage
-                                    : <>Fes này đủ KPI slot rồi, tạm dừng cho đỡ mệt. <br /> Xin mời em đi tham khảo thầy khác.</>
-                                }
+                            <p className="full-slot-text" style={{ whiteSpace: 'pre-line' }}>
+                                {selectedDate.fullSlotMessage || defaultFullSlotMsg}
                             </p>
                         </div>
                     )}

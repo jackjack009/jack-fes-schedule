@@ -154,6 +154,28 @@
     text-align: center;
 }
 
+.lightbox-media-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    min-height: 140px;
+}
+
+.lightbox-spinner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.lightbox-image.is-loading {
+    opacity: 0.25;
+}
+
 .upload-instructions {
     max-width: 800px;
     margin: 4rem auto 0;
@@ -259,7 +281,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.95);
+    background: rgba(0, 0, 0, 0.98);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -381,11 +403,11 @@
 /* Responsive Lightbox */
 @media (max-width: 768px) {
     .lightbox-close {
-        width: 36px;
-        height: 36px;
-        font-size: 1.5rem;
-        top: 15px;
-        right: 15px;
+        width: 44px;
+        height: 44px;
+        font-size: 1.65rem;
+        top: 12px;
+        right: 12px;
     }
 
     .lightbox-prev,
@@ -447,4 +469,121 @@
     color: var(--text-secondary);
     font-size: 1rem;
     font-weight: 500;
+}
+
+/* =====================================================
+   SLEEK BENTO GALLERY OVERRIDES
+   ===================================================== */
+[data-style="bento"] .gallery-page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    background: transparent;
+}
+
+[data-style="bento"] .gallery-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    text-align: left;
+    margin-bottom: 2rem;
+}
+
+[data-style="bento"] .gallery-header h1 {
+    font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+    margin: 0;
+}
+
+.gallery-category-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    background: var(--bento-surface);
+    border: 1px solid var(--bento-border);
+    border-radius: 999px;
+}
+
+.gallery-category-pill {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.gallery-category-pill:hover {
+    color: var(--text-primary);
+    background: var(--bento-surface-elevated);
+}
+
+.gallery-category-pill.active {
+    background: var(--bento-accent);
+    color: var(--bento-accent-text);
+}
+
+[data-style="bento"] .gallery-grid {
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+}
+
+[data-style="bento"] .gallery-item {
+    border-radius: var(--radius-bento);
+    border: 1px solid var(--bento-border);
+    background: var(--bento-surface);
+}
+
+[data-style="bento"] .image-wrapper {
+    padding-bottom: 66.666%; /* Uniform 3:2 aspect ratio */
+}
+
+[data-style="bento"] .gallery-item:hover {
+    transform: translateY(-3px);
+    border-color: var(--bento-accent);
+}
+
+[data-style="bento"] .gallery-image.hovered {
+    object-fit: cover;
+    transform: scale(1.03);
+}
+
+[data-style="bento"] .lightbox-image {
+    border-radius: var(--radius-bento);
+}
+
+[data-style="bento"] .lightbox-counter {
+    background: rgba(20, 20, 24, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    opacity: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+    [data-style="bento"] .gallery-page {
+        padding: 1.25rem 1rem 2.5rem;
+    }
+
+    [data-style="bento"] .gallery-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .gallery-category-pills {
+        width: 100%;
+        overflow-x: auto;
+        justify-content: space-between;
+    }
+
+    [data-style="bento"] .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
 }

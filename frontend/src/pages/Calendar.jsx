@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import DateList from '../components/DateList';
 import SlotGrid from '../components/SlotGrid';
 import GameSection from '../components/games/GameSection';
 import { useData } from '../context/DataContext';
+import { useStyle } from '../context/StyleContext';
 import './Calendar.css';
 
 const Calendar = () => {
     const { dates, loading, error, refreshDates } = useData();
+    const { siteContent } = useStyle();
+    const cal = siteContent.calendar;
     const [selectedDate, setSelectedDate] = useState(null);
 
     useEffect(() => {
@@ -28,6 +32,17 @@ const Calendar = () => {
 
     return (
         <div className="calendar-page">
+            <div className="calendar-page-header">
+                <h1>{cal.title}</h1>
+                <p>{cal.subtitle}</p>
+                <Link to="/contact#rules" className="calendar-rules-notice">
+                    <span className="calendar-rules-icon" aria-hidden="true">📌</span>
+                    <span className="calendar-rules-text">
+                        Vui lòng đọc kỹ Rule ở trang này trước khi quyết định book Jack Jack
+                    </span>
+                    <span className="calendar-rules-arrow" aria-hidden="true">Xem Rule →</span>
+                </Link>
+            </div>
             {loading ? (
                 <div className="loading-container">
                     <div className="spinner"></div>
@@ -55,7 +70,7 @@ const Calendar = () => {
             )}
 
             <div className="games-container-wrapper">
-                <h2 className="games-header-text">Chơi game tí đỡ stress nè</h2>
+                <h2 className="games-header-text">{cal.gamesTitle}</h2>
                 <GameSection />
             </div>
         </div>

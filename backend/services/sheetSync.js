@@ -44,18 +44,21 @@ export function timeStringToMinutes(timeStr) {
 }
 
 /**
- * Generates all 32 standard slots from 10:00 AM to 5:45 PM (each 15 minutes).
+ * Generates standard 15-minute slots from startHour to endHour (default 10:00 AM to 5:45 PM = 32 slots).
  * Returns array of objects with time and minutes.
  */
-function generateStandardSlots() {
+export function generateStandardSlots(
+  startHour = parseInt(process.env.SLOT_START_HOUR, 10) || 10,
+  endHour = parseInt(process.env.SLOT_END_HOUR, 10) || 18
+) {
+  const safeStart = Math.max(0, Math.min(22, startHour));
+  const safeEnd = Math.max(safeStart + 1, Math.min(24, endHour));
   const slots = [];
-  const startHour = 10;
-  const endHour = 18;
 
-  for (let hour = startHour; hour < endHour; hour++) {
+  for (let hour = safeStart; hour < safeEnd; hour++) {
     for (let minute = 0; minute < 60; minute += 15) {
       const period = hour >= 12 ? 'PM' : 'AM';
-      const displayHour = hour > 12 ? hour - 12 : hour;
+      const displayHour = hour === 0 ? 12 : (hour > 12 ? hour - 12 : hour);
       const timeString = `${displayHour}:${minute.toString().padStart(2, '0')} ${period}`;
       const totalMinutes = hour * 60 + minute;
 

@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { authAPI, datesAPI } from '../services/api';
 import { useData } from '../context/DataContext';
+import SortableList from '../components/SortableList';
+import ThemeManager from '../components/admin/ThemeManager';
+import ContentManager from '../components/admin/ContentManager';
 import './Admin.css';
 
 const Admin = () => {
-    const { refreshDates } = useData();
+    const { dates, refreshDates, syncDates } = useData();
     const [isAuthenticated, setIsAuthenticated] = useState(false);
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [dates, setDates] = useState([]);
     const [selectedDate, setSelectedDate] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -36,10 +37,23 @@ const Admin = () => {
     }, []);
 
     useEffect(() => {
-        if (isAuthenticated) {
-            fetchDates();
+        if (isAuthenticated && dates.length === 0) {
+            refreshDates();
         }
     }, [isAuthenticated]);
+
+    useEffect(() => {
+        if (dates.length === 0) {
+            setSelectedDate(null);
+            return;
+        }
+        if (selectedDate) {
+            const updatedSelected = dates.find((d) => d._id === selectedDate._id);
+            setSelectedDate(updatedSelected || dates[0]);
+        } else {
+            setSelectedDate(dates[0]);
+        }
+    }, [dates]);
 
     useEffect(() => {
         if (!showModal && !showFsModal) return;
@@ -85,31 +99,9 @@ const Admin = () => {
         try {
             await authAPI.logout();
             setIsAuthenticated(false);
-            setDates([]);
             setSelectedDate(null);
         } catch (err) {
             console.error('Logout error:', err);
-        }
-    };
-
-    const fetchDates = async () => {
-        try {
-            const response = await datesAPI.getAll();
-            setDates(response.data);
-            if (selectedDate) {
-                const updatedSelected = response.data.find(d => d._id === selectedDate._id);
-                if (updatedSelected) {
-                    setSelectedDate(updatedSelected);
-                } else if (response.data.length > 0) {
-                    setSelectedDate(response.data[0]);
-                } else {
-                    setSelectedDate(null);
-                }
-            } else if (response.data.length > 0) {
-                setSelectedDate(response.data[0]);
-            }
-        } catch (err) {
-            console.error('Error fetching dates:', err);
         }
     };
 
@@ -148,21 +140,22 @@ const Admin = () => {
         setModalLoading(true);
         try {
             if (modalMode === 'create') {
-                await datesAPI.create({ 
-                    name: modalTitle.trim(), 
+                const res = await datesAPI.create({
+                    name: modalTitle.trim(),
                     location: modalLocation.trim(),
-                    note: modalNote.trim() 
+                    note: modalNote.trim()
                 });
+                syncDates([...dates, res.data]);
+                setSelectedDate(res.data);
             } else {
-                await datesAPI.update(modalDateId, { 
-                    name: modalTitle.trim(), 
+                const res = await datesAPI.update(modalDateId, {
+                    name: modalTitle.trim(),
                     location: modalLocation.trim(),
-                    note: modalNote.trim() 
+                    note: modalNote.trim()
                 });
+                syncDates(dates.map((d) => (d._id === res.data._id ? res.data : d)));
             }
             closeModal();
-            await fetchDates();
-            await refreshDates();
         } catch (err) {
             console.error('Error saving date:', err);
             setError('Failed to save date');
@@ -181,8 +174,7 @@ const Admin = () => {
         }
         try {
             await datesAPI.delete(date._id);
-            await fetchDates();
-            await refreshDates();
+            syncDates(dates.filter((d) => d._id !== date._id));
         } catch (err) {
             console.error('Error deleting date:', err);
             setError('Failed to delete date');
@@ -195,7 +187,6 @@ const Admin = () => {
         setSyncMessage('');
         try {
             const res = await datesAPI.sync();
-            await fetchDates();
             await refreshDates();
             const { createdCount = 0, updatedCount = 0 } = res.data || {};
             setSyncMessage(`✨ Đồng bộ Google Sheets thành công! Tạo mới ${createdCount}, cập nhật ${updatedCount} ngày.`);
@@ -209,12 +200,22 @@ const Admin = () => {
         }
     };
 
+    const notifySuccess = (msg) => {
+        setError('');
+        setSyncMessage(msg);
+        setTimeout(() => setSyncMessage(''), 4500);
+    };
+
+    const notifyError = (msg) => {
+        setSyncMessage('');
+        setError(msg);
+    };
+
     const handleToggleSlot = async (dateId, slotId) => {
         try {
             setError('');
-            await datesAPI.toggleSlot(dateId, slotId);
-            await fetchDates();
-            await refreshDates();
+            const res = await datesAPI.toggleSlot(dateId, slotId);
+            syncDates(dates.map((d) => (d._id === res.data._id ? res.data : d)));
         } catch (err) {
             console.error('Error toggling slot:', err);
             const errorMsg = err.response?.data?.message || 'Failed to toggle slot';
@@ -228,9 +229,8 @@ const Admin = () => {
         if (date.fullSlot) {
             try {
                 setError('');
-                await datesAPI.toggleFullSlot(date._id, '');
-                await fetchDates();
-                await refreshDates();
+                const res = await datesAPI.toggleFullSlot(date._id, '');
+                syncDates(dates.map((d) => (d._id === res.data._id ? res.data : d)));
             } catch (err) {
                 console.error('Error toggling fullSlot:', err);
                 setError('Failed to toggle full slot');
@@ -248,12 +248,11 @@ const Admin = () => {
         e.preventDefault();
         setFsModalLoading(true);
         try {
-            await datesAPI.toggleFullSlot(fsModalDateId, fsMessage.trim());
+            const res = await datesAPI.toggleFullSlot(fsModalDateId, fsMessage.trim());
             setShowFsModal(false);
             setFsMessage('');
             setFsModalDateId(null);
-            await fetchDates();
-            await refreshDates();
+            syncDates(dates.map((d) => (d._id === res.data._id ? res.data : d)));
         } catch (err) {
             console.error('Error toggling fullSlot:', err);
             setError('Failed to toggle full slot');
@@ -263,18 +262,14 @@ const Admin = () => {
         }
     };
 
-    const handleDragEnd = async (result) => {
-        if (!result.destination) return;
-        const items = Array.from(dates);
-        const [reorderedItem] = items.splice(result.source.index, 1);
-        items.splice(result.destination.index, 0, reorderedItem);
-        setDates(items);
+    const handleReorderDates = async (reorderedItems) => {
+        syncDates(reorderedItems);
         try {
-            await datesAPI.reorder(items.map(d => d._id));
-            await refreshDates();
+            const res = await datesAPI.reorder(reorderedItems.map((d) => d._id));
+            syncDates(res.data);
         } catch (err) {
             console.error('Error reordering dates:', err);
-            fetchDates();
+            refreshDates();
         }
     };
 
@@ -429,11 +424,29 @@ const Admin = () => {
             <div className="admin-header">
                 <div>
                     <h1>⚙️ Admin Panel</h1>
-                    <p>Manage dates and slot availability</p>
+                    <p>Manage dates, slot availability, themes, and website content</p>
                 </div>
-                <button onClick={handleLogout} className="btn btn-danger">
-                    Logout
-                </button>
+                <div className="admin-header-actions">
+                    <a
+                        href="/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-secondary btn-sm"
+                    >
+                        Xem trang chủ ↗
+                    </a>
+                    <a
+                        href="/contact"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-secondary btn-sm"
+                    >
+                        Xem Giá / Rules ↗
+                    </a>
+                    <button onClick={handleLogout} className="btn btn-danger btn-sm">
+                        Logout
+                    </button>
+                </div>
             </div>
 
             {error && (
@@ -469,64 +482,54 @@ const Admin = () => {
                         </div>
                     </div>
 
-                    <DragDropContext onDragEnd={handleDragEnd}>
-                        <Droppable droppableId="dates">
-                            {(provided) => (
-                                <div
-                                    {...provided.droppableProps}
-                                    ref={provided.innerRef}
-                                    className="draggable-date-list"
+                    <SortableList
+                        items={dates}
+                        getId={(date) => date._id}
+                        onReorder={handleReorderDates}
+                        className="draggable-date-list"
+                        renderItem={(date, _idx, { setNodeRef, style, isDragging, dragHandleProps }) => (
+                            <div
+                                ref={setNodeRef}
+                                style={style}
+                                className={`draggable-date-item ${selectedDate?._id === date._id ? 'active' : ''} ${isDragging ? 'dragging' : ''}`}
+                            >
+                                <span
+                                    {...dragHandleProps}
+                                    className="drag-handle"
+                                    title="Kéo để sắp xếp thứ tự"
                                 >
-                                    {dates.map((date, index) => (
-                                        <Draggable key={date._id} draggableId={date._id} index={index}>
-                                            {(provided, snapshot) => (
-                                                <div
-                                                    ref={provided.innerRef}
-                                                    {...provided.draggableProps}
-                                                    className={`draggable-date-item ${selectedDate?._id === date._id ? 'active' : ''} ${snapshot.isDragging ? 'dragging' : ''}`}
-                                                >
-                                                    <span
-                                                        {...provided.dragHandleProps}
-                                                        className="drag-handle"
-                                                    >
-                                                        ⋮⋮
-                                                    </span>
+                                    ⋮⋮
+                                </span>
 
-                                                    <div
-                                                        className="date-content"
-                                                        onClick={() => setSelectedDate(date)}
-                                                    >
-                                                        <span className="date-name">{date.name}</span>
-                                                        {date.location && (
-                                                            <span className="date-location-admin">{date.location}</span>
-                                                        )}
-                                                    </div>
-
-                                                    <div className="date-actions">
-                                                        <button
-                                                            onClick={(e) => openEditModal(date, e)}
-                                                            className="action-btn edit-btn"
-                                                            title="Edit"
-                                                        >
-                                                            ✏️
-                                                        </button>
-                                                        <button
-                                                            onClick={(e) => handleDeleteDate(date, e)}
-                                                            className="action-btn delete-btn"
-                                                            title="Delete"
-                                                        >
-                                                            🗑️
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </Draggable>
-                                    ))}
-                                    {provided.placeholder}
+                                <div
+                                    className="date-content"
+                                    onClick={() => setSelectedDate(date)}
+                                >
+                                    <span className="date-name">{date.name}</span>
+                                    {date.location && (
+                                        <span className="date-location-admin">{date.location}</span>
+                                    )}
                                 </div>
-                            )}
-                        </Droppable>
-                    </DragDropContext>
+
+                                <div className="date-actions">
+                                    <button
+                                        onClick={(e) => openEditModal(date, e)}
+                                        className="action-btn edit-btn"
+                                        title="Edit"
+                                    >
+                                        ✏️
+                                    </button>
+                                    <button
+                                        onClick={(e) => handleDeleteDate(date, e)}
+                                        className="action-btn delete-btn"
+                                        title="Delete"
+                                    >
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    />
                 </div>
 
                 {/* Right Panel - Slot Grid */}
@@ -581,6 +584,9 @@ const Admin = () => {
                     )}
                 </div>
             </div>
+
+            <ThemeManager onNotifySuccess={notifySuccess} onNotifyError={notifyError} />
+            <ContentManager onNotifySuccess={notifySuccess} onNotifyError={notifyError} />
         </div>
     );
 };

@@ -16,6 +16,7 @@
     border-bottom: 1px solid var(--color-border);
 }
 
+.date-list-header h2,
 .date-list-header h3 {
     margin: 0;
     font-size: 0.875rem;
@@ -89,7 +90,7 @@
     font-size: 0.75rem;
     color: var(--text-secondary);
     margin-top: 2px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--theme-body-font, 'Inter', sans-serif);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -105,7 +106,7 @@
     color: var(--text-primary);
     font-size: 0.95rem;
     word-wrap: break-word;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--theme-body-font, 'Inter', sans-serif);
 }
 
 .date-item.active .date-item-name {
@@ -141,5 +142,90 @@
 
     .date-item {
         padding: 0.75rem 1rem;
+    }
+}
+
+/* =====================================================
+   SLEEK BENTO DATE LIST OVERRIDES
+   ===================================================== */
+[data-style="bento"] .date-list {
+    background: var(--bento-surface);
+    border: 1px solid var(--bento-border);
+    border-radius: var(--radius-bento);
+}
+
+[data-style="bento"] .date-list-header {
+    background: var(--bento-surface);
+    border-bottom: 1px solid var(--bento-border);
+    padding: 1.15rem 1.25rem;
+}
+
+[data-style="bento"] .date-item {
+    border-radius: 12px;
+    border: 1px solid var(--bento-border);
+    background: var(--bento-bg);
+    margin-bottom: 0.6rem;
+    padding: 0.9rem 1rem;
+}
+
+[data-style="bento"] .date-item:hover {
+    transform: translateX(2px);
+    border-color: var(--bento-accent);
+}
+
+[data-style="bento"] .date-item.active {
+    background: var(--bento-accent-soft);
+    border-color: var(--bento-accent);
+}
+
+[data-style="bento"] .date-item.active .date-item-name {
+    color: var(--text-primary);
+}
+
+[data-style="bento"] .date-item.active .date-item-location {
+    color: var(--text-secondary);
+    opacity: 1;
+}
+
+[data-style="bento"] .date-item-slots {
+    border-radius: 999px;
+    background: var(--bento-surface);
+    border-color: var(--bento-border);
+    font-variant-numeric: tabular-nums;
+}
+
+[data-style="bento"] .date-item.active .date-item-slots {
+    background: var(--bento-accent);
+    color: var(--bento-accent-text);
+    border-color: var(--bento-accent);
+}
+
+@media (max-width: 768px) {
+    [data-style="bento"] .date-list {
+        max-height: none;
+    }
+
+    [data-style="bento"] .date-list-header {
+        display: none;
+    }
+
+    [data-style="bento"] .date-list-items {
+        display: flex;
+        flex-direction: row;
+        gap: 0.65rem;
+        overflow-x: auto;
+        padding: 0.75rem;
+        scrollbar-width: none;
+    }
+
+    [data-style="bento"] .date-list-items::-webkit-scrollbar {
+        display: none;
+    }
+
+    [data-style="bento"] .date-item {
+        flex: 0 0 auto;
+        min-width: 175px;
+        margin-bottom: 0;
+        padding: 0.75rem 0.9rem;
     }
 }

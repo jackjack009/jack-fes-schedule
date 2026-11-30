@@ -12,11 +12,24 @@
 }
 
 .footer-content p {
-    color: var(--text-secondary);
-    font-size: 0.75rem;
+    color: var(--color-text-secondary);
+    font-size: 0.78rem;
     margin: 0;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
-    font-family: 'Inter', sans-serif;
-    opacity: 0.4;
+    letter-spacing: 0.16em;
+    font-family: var(--theme-body-font, 'Inter', sans-serif);
+}
+
+[data-style="bento"] .main-footer {
+    background: var(--bento-bg);
+    border-top: 1px solid var(--bento-border);
+    padding: 2rem 1.5rem;
+}
+
+[data-style="bento"] .footer-content p {
+    font-family: var(--theme-body-font, 'Plus Jakarta Sans', 'Inter', sans-serif);
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
 }

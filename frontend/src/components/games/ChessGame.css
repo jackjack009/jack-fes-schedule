@@ -35,6 +35,14 @@
     font-size: 1rem;
 }
 
+[data-theme="dark"] .status span.white {
+    color: #60a5fa;
+}
+
+[data-style="bento"] .status span.white {
+    color: var(--bento-accent);
+}
+
 .status span.black {
     color: var(--text-primary);
     font-weight: 700;
