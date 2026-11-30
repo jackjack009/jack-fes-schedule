@@ -11,6 +11,8 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
     const [lightboxOpen, setLightboxOpen] = useState(false);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [hoveredImage, setHoveredImage] = useState(null);
+    const [failedImages, setFailedImages] = useState({});
+    const [lightboxFailed, setLightboxFailed] = useState(false);
 
     const sentinelRef = useRef(null);
     const nextPageTokenRef = useRef(null);
@@ -20,6 +22,7 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
     nextPageTokenRef.current = nextPageToken;
 
     useEffect(() => {
+        setFailedImages({});
         if (driveUrl) {
             fetchImagesFromDrive(driveUrl);
         } else {
@@ -27,6 +30,17 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
             setLoading(false);
         }
     }, [folder, driveUrl]);
+
+    const mapDriveFiles = useCallback((files, startIndex = 0) => (
+        files.map((file, index) => ({
+            id: file.id,
+            src: `https://lh3.googleusercontent.com/d/${file.id}=w2000`,
+            apiSrc: file.thumbnailLink ? file.thumbnailLink.replace(/=s\d+$/, '=w2000') : null,
+            alt: file.name || `${title} ${startIndex + index + 1}`,
+            thumbnail: `https://lh3.googleusercontent.com/d/${file.id}=w600`,
+            apiThumbnail: file.thumbnailLink ? file.thumbnailLink.replace(/=s\d+$/, '=w600') : null
+        }))
+    ), [title]);
 
     const fetchImagesFromDrive = async (url) => {
         setLoading(true);
@@ -68,18 +82,7 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
             }
 
             if (data.files && data.files.length > 0) {
-                const driveImages = data.files.map((file, index) => {
-                    const imageUrl = `https://lh3.googleusercontent.com/d/${file.id}=w2000`;
-                    const thumbnailUrl = `https://lh3.googleusercontent.com/d/${file.id}=w400`;
-
-                    return {
-                        id: file.id,
-                        src: imageUrl,
-                        alt: file.name || `${title} ${index + 1}`,
-                        thumbnail: thumbnailUrl
-                    };
-                });
-                setImages(driveImages);
+                setImages(mapDriveFiles(data.files));
                 const nextToken = data.nextPageToken || null;
                 setNextPageToken(nextToken);
                 nextPageTokenRef.current = nextToken;
@@ -94,8 +97,8 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
             }
         } catch (err) {
             console.error('Error fetching from Google Drive:', err);
+            setImages([]);
             setError(err.message);
-            loadLocalImages();
         } finally {
             setLoading(false);
         }
@@ -134,21 +137,10 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
             }
 
             if (data.files && data.files.length > 0) {
-                setImages((prevImages) => {
-                    const startIndex = prevImages.length;
-                    const newImages = data.files.map((file, index) => {
-                        const imageUrl = `https://lh3.googleusercontent.com/d/${file.id}=w2000`;
-                        const thumbnailUrl = `https://lh3.googleusercontent.com/d/${file.id}=w400`;
-
-                        return {
-                            id: file.id,
-                            src: imageUrl,
-                            alt: file.name || `${title} ${startIndex + index + 1}`,
-                            thumbnail: thumbnailUrl
-                        };
-                    });
-                    return [...prevImages, ...newImages];
-                });
+                setImages((prevImages) => [
+                    ...prevImages,
+                    ...mapDriveFiles(data.files, prevImages.length)
+                ]);
 
                 const nextToken = data.nextPageToken || null;
                 setNextPageToken(nextToken);
@@ -274,6 +266,74 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [lightboxOpen, images.length]);
 
+    // Lock body scroll & preload adjacent lightbox images
+    useEffect(() => {
+        setLightboxFailed(false);
+        if (!lightboxOpen) return;
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        if (images.length > 1) {
+            const nextIdx = (currentImageIndex + 1) % images.length;
+            const prevIdx = (currentImageIndex - 1 + images.length) % images.length;
+            [images[nextIdx]?.src, images[prevIdx]?.src].forEach((preloadSrc) => {
+                if (preloadSrc) {
+                    const img = new Image();
+                    img.referrerPolicy = 'no-referrer';
+                    img.src = preloadSrc;
+                }
+            });
+        }
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [lightboxOpen, currentImageIndex, images]);
+
+    const advanceImageFallback = (e, candidates, onExhausted) => {
+        const nextStage = parseInt(e.currentTarget.dataset.fallbackStage || '0', 10);
+        const nextUrl = candidates[nextStage];
+        if (nextUrl) {
+            e.currentTarget.dataset.fallbackStage = String(nextStage + 1);
+            e.currentTarget.src = nextUrl;
+        } else {
+            onExhausted();
+        }
+    };
+
+    const handleGridImageError = (e, image) => {
+        if (!driveUrl) {
+            setFailedImages((prev) => ({ ...prev, [image.id]: true }));
+            return;
+        }
+        const candidates = [
+            image.apiThumbnail,
+            `https://drive.google.com/thumbnail?id=${image.id}&sz=w600`,
+            `https://drive.google.com/uc?export=view&id=${image.id}`
+        ].filter(Boolean);
+
+        advanceImageFallback(e, candidates, () => {
+            setFailedImages((prev) => ({ ...prev, [image.id]: true }));
+        });
+    };
+
+    const handleLightboxImageError = (e, image) => {
+        if (!driveUrl) {
+            setLightboxFailed(true);
+            return;
+        }
+        const candidates = [
+            image.apiSrc,
+            `https://drive.google.com/thumbnail?id=${image.id}&sz=w2000`,
+            image.thumbnail,
+            `https://drive.google.com/uc?export=view&id=${image.id}`
+        ].filter(Boolean);
+
+        advanceImageFallback(e, candidates, () => {
+            setLightboxFailed(true);
+        });
+    };
+
     // Touch navigation logic
     const [touchStart, setTouchStart] = useState(null);
     const [touchEnd, setTouchEnd] = useState(null);
@@ -317,8 +377,14 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
             ) : error ? (
                 <div className="error-container">
                     <p className="error-message">⚠️ {error}</p>
-                    {images.length > 0 && (
-                        <p className="fallback-message">Ảnh không load được, vui lòng nhắn tin cho JackJack</p>
+                    {driveUrl && (
+                        <button
+                            type="button"
+                            className="retry-btn"
+                            onClick={() => fetchImagesFromDrive(driveUrl)}
+                        >
+                            Thử lại
+                        </button>
                     )}
                 </div>
             ) : null}
@@ -327,57 +393,38 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
                 {images.map((image, index) => (
                     <div
                         key={image.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Xem ảnh ${image.alt}`}
                         className="gallery-item"
                         onClick={() => openLightbox(index)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                openLightbox(index);
+                            }
+                        }}
                         onMouseEnter={() => setHoveredImage(index)}
                         onMouseLeave={() => setHoveredImage(null)}
                         style={{ cursor: 'pointer' }}
                     >
                         <div className="image-wrapper">
-                            <img
-                                src={image.src}
-                                alt={image.alt}
-                                className={`gallery-image ${hoveredImage === index ? 'hovered' : ''}`}
-                                loading="lazy"
-                                onError={(e) => {
-                                    // Try alternative URL formats if primary fails
-                                    const currentSrc = e.target.src;
-
-                                    // First fallback: Try direct Google Drive link
-                                    if (currentSrc.includes('lh3.googleusercontent.com')) {
-                                        e.target.src = `https://drive.google.com/uc?export=view&id=${image.id}`;
-                                    }
-                                    // Second fallback: Try thumbnail
-                                    else if (currentSrc.includes('drive.google.com/uc')) {
-                                        e.target.src = image.thumbnail || '';
-                                    }
-                                    // Final fallback: Show error state
-                                    else {
-                                        e.target.style.display = 'none';
-                                        e.target.parentElement.innerHTML = `
-                                            <div style="
-                                                display: flex;
-                                                flex-direction: column;
-                                                align-items: center;
-                                                justify-content: center;
-                                                height: 100%;
-                                                background: var(--bg-secondary);
-                                                border-radius: 12px;
-                                                padding: 1rem;
-                                                text-align: center;
-                                            ">
-                                                <span style="font-size: 2rem; margin-bottom: 0.5rem;">📷</span>
-                                                <span style="font-size: 0.9rem; color: var(--text-secondary);">
-                                                    ${image.alt}
-                                                </span>
-                                                <span style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem;">
-                                                    Ảnh load lỗi
-                                                </span>
-                                            </div>
-                                        `;
-                                    }
-                                }}
-                            />
+                            {failedImages[image.id] ? (
+                                <div className="gallery-error-card">
+                                    <span className="gallery-error-icon">📷</span>
+                                    <span className="gallery-error-name">{image.alt}</span>
+                                    <span className="gallery-error-text">Ảnh load lỗi</span>
+                                </div>
+                            ) : (
+                                <img
+                                    src={image.thumbnail || image.src}
+                                    alt={image.alt}
+                                    className={`gallery-image ${hoveredImage === index ? 'hovered' : ''}`}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer"
+                                    onError={(e) => handleGridImageError(e, image)}
+                                />
+                            )}
                         </div>
                     </div>
                 ))}
@@ -432,26 +479,40 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
             {/* Lightbox Modal */}
             {lightboxOpen && images.length > 0 && (
                 <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Image preview"
                     className="lightbox-overlay"
                     onClick={closeLightbox}
                     onTouchStart={handleTouchStart}
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
                 >
-                    <button className="lightbox-close" onClick={closeLightbox}>
+                    <button className="lightbox-close" onClick={closeLightbox} aria-label="Đóng">
                         ×
                     </button>
 
-                    <button className="lightbox-prev" onClick={(e) => { e.stopPropagation(); prevImage(); }}>
+                    <button className="lightbox-prev" onClick={(e) => { e.stopPropagation(); prevImage(); }} aria-label="Ảnh trước">
                         ‹
                     </button>
 
                     <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
-                        <img
-                            src={images[currentImageIndex].src}
-                            alt={images[currentImageIndex].alt}
-                            className="lightbox-image"
-                        />
+                        {lightboxFailed ? (
+                            <div className="lightbox-error-card">
+                                <span className="gallery-error-icon">📷</span>
+                                <span className="gallery-error-name">{images[currentImageIndex].alt}</span>
+                                <span className="gallery-error-text">Không tải được ảnh kích thước lớn</span>
+                            </div>
+                        ) : (
+                            <img
+                                key={images[currentImageIndex].id}
+                                src={images[currentImageIndex].src}
+                                alt={images[currentImageIndex].alt}
+                                className="lightbox-image"
+                                referrerPolicy="no-referrer"
+                                onError={(e) => handleLightboxImageError(e, images[currentImageIndex])}
+                            />
+                        )}
                         <div className="lightbox-caption">
                             {/* {images[currentImageIndex].alt} */}
                             <span className="lightbox-counter">
@@ -460,7 +521,7 @@ const ImageGallery = ({ folder, title, driveUrl }) => {
                         </div>
                     </div>
 
-                    <button className="lightbox-next" onClick={(e) => { e.stopPropagation(); nextImage(); }}>
+                    <button className="lightbox-next" onClick={(e) => { e.stopPropagation(); nextImage(); }} aria-label="Ảnh tiếp theo">
                         ›
                     </button>
                 </div>

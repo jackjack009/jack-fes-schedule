@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import './SlotGrid.css';
 
 const FB_PAGE   = 'https://www.facebook.com/jackjack00900/';
@@ -9,6 +9,15 @@ const SlotGrid = ({ selectedDate }) => {
 
     const openPopup  = (slot) => setActiveSlot(slot);
     const closePopup = ()     => setActiveSlot(null);
+
+    useEffect(() => {
+        if (!activeSlot) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') closePopup();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [activeSlot]);
 
     if (!selectedDate) {
         return (
@@ -26,7 +35,13 @@ const SlotGrid = ({ selectedDate }) => {
         <>
             {/* Slot-book popup */}
             {activeSlot && (
-                <div className="slot-popup-overlay" onClick={closePopup}>
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`Đặt slot ${activeSlot.time}`}
+                    className="slot-popup-overlay"
+                    onClick={closePopup}
+                >
                     <div className="slot-popup-card" onClick={(e) => e.stopPropagation()}>
                         <button className="slot-popup-close" onClick={closePopup} aria-label="Close">×</button>
 
@@ -98,9 +113,18 @@ const SlotGrid = ({ selectedDate }) => {
                         {selectedDate.slots.map((slot, index) => (
                             <div
                                 key={slot._id}
+                                role={slot.available ? 'button' : undefined}
+                                tabIndex={slot.available ? 0 : undefined}
+                                aria-disabled={!slot.available}
                                 className={`slot-item ${slot.available ? 'available' : 'unavailable'}`}
                                 style={{ animationDelay: `${index * 20}ms` }}
                                 onClick={() => slot.available && openPopup(slot)}
+                                onKeyDown={(e) => {
+                                    if (slot.available && (e.key === 'Enter' || e.key === ' ')) {
+                                        e.preventDefault();
+                                        openPopup(slot);
+                                    }
+                                }}
                             >
                                 <div className="slot-time">{slot.time}</div>
                                 <div className="slot-status">

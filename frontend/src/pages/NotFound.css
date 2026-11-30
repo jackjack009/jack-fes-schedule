@@ -1,0 +1,43 @@
+.not-found-page {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.not-found-card {
+    max-width: 520px;
+    width: 100%;
+    padding: 3rem 2rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--color-border);
+}
+
+.not-found-code {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.not-found-card h1 {
+    font-size: 1.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.not-found-card p {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+}
+
+.not-found-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}

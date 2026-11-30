@@ -17,8 +17,16 @@ const DateList = ({ dates, selectedDate, onSelectDate }) => {
                     dates.map((date, index) => (
                         <div
                             key={date._id}
+                            role="button"
+                            tabIndex={0}
                             className={`date-item ${selectedDate?._id === date._id ? 'active' : ''}`}
                             onClick={() => onSelectDate(date)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    onSelectDate(date);
+                                }
+                            }}
                             style={{ animationDelay: `${index * 50}ms` }}
                         >
                             <div className="date-item-content">

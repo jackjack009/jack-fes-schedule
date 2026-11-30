@@ -128,10 +128,6 @@ const Header = () => {
                         Giá/Contact
                     </Link>
 
-                    <Link to="/admin" className={`nav-link ${isActive('/admin') ? 'active' : ''}`}>
-                        Admin
-                    </Link>
-
                     <button onClick={toggleTheme} className="theme-toggle" aria-label="Toggle theme">
                         {theme === 'light' ? '🌙' : '☀️'}
                     </button>

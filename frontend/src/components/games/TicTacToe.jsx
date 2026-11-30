@@ -98,23 +98,25 @@ const TicTacToe = () => {
     }, [board, winner, moveHistory]);
 
     useEffect(() => {
-        if (!isPlayerTurn && !winner) {
-            // Small delay for realism
+        if (!isPlayerTurn && !winner && board.includes(null)) {
+            // Small delay for realism; wait until board has at least one empty cell
             const timer = setTimeout(() => {
                 makeBotMove();
             }, 500);
             return () => clearTimeout(timer);
         }
-    }, [isPlayerTurn, winner, makeBotMove]);
+    }, [isPlayerTurn, winner, board, makeBotMove]);
 
     // Auto-remove oldest move when board is full (after move #9)
     useEffect(() => {
-        if (moveHistory.length === 9 && !winner && !board.includes(null)) {
+        if (moveHistory.length >= 9 && !winner && !board.includes(null)) {
             const timer = setTimeout(() => {
                 const newBoard = [...board];
                 const newMoveHistory = [...moveHistory];
                 const oldestMove = newMoveHistory.shift();
-                newBoard[oldestMove] = null;
+                if (oldestMove !== undefined) {
+                    newBoard[oldestMove] = null;
+                }
                 setBoard(newBoard);
                 setMoveHistory(newMoveHistory);
             }, 800); // Small delay to see the full board before removal

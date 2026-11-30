@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { DataProvider } from './context/DataContext';
 import ScrollToTop from './components/ScrollToTop';
@@ -13,18 +13,14 @@ import SamplesShoot from './pages/SamplesShoot';
 import SamplesKyYeu from './pages/SamplesKyYeu';
 import Contact from './pages/Contact';
 import Admin from './pages/Admin';
-import FreeWifi from './pages/FreeWifi';
-import LuckyWheel from './pages/LuckyWheel';
+import NotFound from './pages/NotFound';
 import './index.css';
 import './effects.css';
 
 function AppContent() {
-    const location = useLocation();
-    const hideHeaderFooter = location.pathname === '/freewifi';
-
     return (
         <div className="app-wrapper">
-            {!hideHeaderFooter && <Header />}
+            <Header />
             <main className="main-content">
                 <Routes>
                     <Route path="/" element={<Landing />} />
@@ -36,11 +32,10 @@ function AppContent() {
                     <Route path="/samples/ky-yeu" element={<SamplesKyYeu />} />
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/admin" element={<Admin />} />
-                    <Route path="/freewifi" element={<FreeWifi />} />
-                    <Route path="/luckywheel" element={<LuckyWheel />} />
+                    <Route path="*" element={<NotFound />} />
                 </Routes>
             </main>
-            {!hideHeaderFooter && <Footer />}
+            <Footer />
         </div>
     );
 }

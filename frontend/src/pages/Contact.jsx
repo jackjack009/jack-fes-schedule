@@ -97,7 +97,7 @@ const Contact = () => {
                                     <div className="info-icon">📱</div>
                                     <div className="info-content">
                                         <span className="info-label">Phone</span>
-                                        <a href="tel:+84123456789">+84 396 794 957</a>
+                                        <a href="tel:+84396794957">+84 396 794 957</a>
                                     </div>
                                 </div>
                                 <div className="contact-info-item">
