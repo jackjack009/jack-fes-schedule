@@ -1,10 +1,13 @@
 import DateModel from '../models/Date.js';
 
+const DEFAULT_SHEETS_API_URL =
+  'https://script.google.com/macros/s/AKfycbxksGYu5_dETOW6-ZzZALr0QuedudjJJmITv2kXSNhqBJPJ0g_QORZMBJLJORrT6L6o/exec';
+
 let isSyncing = false;
 
 /**
- * Normalizes a time string (e.g. "13h30", "12h", "1:30 PM", "10:15 AM") into minutes from midnight.
- * @param {string} timeStr 
+ * Normalizes a time string (e.g. "13h30", "12h", "13:30", "1:30 PM", "10:15 AM") into minutes from midnight.
+ * @param {string} timeStr
  * @returns {number} minutes from midnight
  */
 export function timeStringToMinutes(timeStr) {
@@ -18,12 +21,18 @@ export function timeStringToMinutes(timeStr) {
     const period = parts[1];
     const timeParts = parts[0].split(':');
     let hour = parseInt(timeParts[0], 10);
-    const minute = parseInt(timeParts[1], 10);
+    const minute = parseInt(timeParts[1], 10) || 0;
 
     if (period === 'PM' && hour !== 12) hour += 12;
     if (period === 'AM' && hour === 12) hour = 0;
 
     return hour * 60 + minute;
+  }
+
+  // Handle 24h colon format (e.g. "13:30", "14:00")
+  if (trimmed.includes(':')) {
+    const [h, m] = trimmed.split(':');
+    return (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0);
   }
 
   // Handle 24h format (e.g. "13h30", "14h")
@@ -62,7 +71,7 @@ function generateStandardSlots() {
 
 /**
  * Extracts date from a name string (e.g. "Artist Day 26/7/2026") and returns a Date object.
- * @param {string} name 
+ * @param {string} name
  * @returns {Date} parsed date object
  */
 export function parseDateFromName(name) {
@@ -70,7 +79,7 @@ export function parseDateFromName(name) {
   if (dateMatch) {
     const day = parseInt(dateMatch[1], 10);
     const month = parseInt(dateMatch[2], 10);
-    const year = dateMatch[3] ? parseInt(dateMatch[3], 10) : 2026;
+    const year = dateMatch[3] ? parseInt(dateMatch[3], 10) : new Date().getFullYear();
     return new Date(year, month - 1, day);
   }
   // If no date found, return a date far in the future
@@ -91,9 +100,12 @@ export async function syncGoogleSheets() {
   isSyncing = true;
   console.log('🔄 Starting Google Sheets sync (booked slots override mode & chronological sort)...');
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
+
   try {
-    const url = 'https://script.google.com/macros/s/AKfycbxksGYu5_dETOW6-ZzZALr0QuedudjJJmITv2kXSNhqBJPJ0g_QORZMBJLJORrT6L6o/exec';
-    const response = await fetch(url);
+    const url = process.env.GOOGLE_SHEETS_API_URL || DEFAULT_SHEETS_API_URL;
+    const response = await fetch(url, { signal: controller.signal });
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
@@ -102,7 +114,6 @@ export async function syncGoogleSheets() {
     const data = await response.json();
     if (!data || typeof data !== 'object' || Object.keys(data).length === 0) {
       console.warn('⚠️ Google Sheets sync: Received empty or invalid data from API.');
-      isSyncing = false;
       return { success: false, message: 'Invalid or empty data received from Google Sheets API' };
     }
 
@@ -133,18 +144,12 @@ export async function syncGoogleSheets() {
       for (const range of sheetSlotRanges) {
         const { startTime, slots } = range;
         if (!startTime || typeof slots !== 'number') continue;
+        if (!/^\d{1,2}(?:h\d{0,2}|:\d{2})(?:\s*(?:AM|PM))?$/i.test(startTime.trim())) continue;
 
-        // Parse starting hour and minute
-        const timeRegex = /^(\d+)h(?:(\d+))?$/;
-        const match = startTime.match(timeRegex);
-        if (!match) continue;
-
-        const startHour = parseInt(match[1], 10);
-        const startMinute = match[2] ? parseInt(match[2], 10) : 0;
+        const baseMinutes = timeStringToMinutes(startTime);
 
         for (let i = 0; i < slots; i++) {
-          const totalMinutes = startHour * 60 + startMinute + i * 15;
-          bookedMinutes.add(totalMinutes);
+          bookedMinutes.add(baseMinutes + i * 15);
         }
       }
 
@@ -234,12 +239,13 @@ export async function syncGoogleSheets() {
     }
 
     console.log(`✅ Google Sheets sync completed successfully. Created: ${createdCount}, Updated: ${updatedCount}`);
-    isSyncing = false;
     return { success: true, createdCount, updatedCount };
 
   } catch (error) {
     console.error('❌ Error during Google Sheets sync:', error);
-    isSyncing = false;
     return { success: false, error: error.message };
+  } finally {
+    clearTimeout(timeoutId);
+    isSyncing = false;
   }
 }

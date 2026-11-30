@@ -111,6 +111,49 @@
     opacity: 1;
 }
 
+.gallery-error-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-secondary);
+    padding: 1rem;
+    text-align: center;
+}
+
+.gallery-error-icon {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.gallery-error-name {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    word-break: break-word;
+}
+
+.gallery-error-text {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+}
+
+.lightbox-error-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 280px;
+    min-height: 220px;
+    padding: 2rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    text-align: center;
+}
+
 .upload-instructions {
     max-width: 800px;
     margin: 4rem auto 0;

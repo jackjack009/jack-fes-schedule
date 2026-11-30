@@ -1,7 +1,9 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import cors from 'cors';
+import helmet from 'helmet';
 import session from 'express-session';
+import MongoStore from 'connect-mongo';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.js';
 import dateRoutes from './routes/dates.js';
@@ -23,11 +25,16 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const isProduction = process.env.NODE_ENV === 'production';
 
 // Trust proxy is required for cookies to work on Render/Heroku
 app.set('trust proxy', 1);
 
 // Middleware
+app.use(helmet({
+    contentSecurityPolicy: false,
+    crossOriginEmbedderPolicy: false
+}));
 app.use(cors({
     origin: [
         'http://localhost:5173',
@@ -37,22 +44,7 @@ app.use(cors({
     ],
     credentials: true
 }));
-app.use(express.json());
-app.use(session({
-    secret: process.env.SESSION_SECRET || 'slot-booking-secret',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        secure: process.env.NODE_ENV === 'production', // Only secure in production
-        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // 'lax' for localhost
-        httpOnly: true,
-        maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    }
-}));
-
-// Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/dates', dateRoutes);
+app.use(express.json({ limit: '100kb' }));
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -62,15 +54,16 @@ app.get('/api/health', (req, res) => {
 // Database connection and server start
 const startServer = async () => {
     try {
-        // Connect to MongoDB
-        await mongoose.connect(process.env.MONGODB_URI);
-        console.log('✅ Connected to MongoDB');
+        if (!process.env.MONGODB_URI) {
+            console.error('❌ FATAL ERROR: MONGODB_URI is not defined in environment variables.');
+            process.exit(1);
+        }
 
-        // DELETE OLD ADMIN IF EXISTS
-        await Admin.deleteOne({ username: 'admin' });
-        console.log('🗑️ Removed old "admin" user if existed');
+        if (isProduction && !process.env.SESSION_SECRET) {
+            console.error('❌ FATAL ERROR: SESSION_SECRET must be set in production.');
+            process.exit(1);
+        }
 
-        // Check if default admin exists
         const adminUsername = process.env.ADMIN_USERNAME;
         const adminPassword = process.env.ADMIN_PASSWORD;
 
@@ -79,24 +72,48 @@ const startServer = async () => {
             process.exit(1);
         }
 
+        // Connect to MongoDB
+        await mongoose.connect(process.env.MONGODB_URI);
+        console.log('✅ Connected to MongoDB');
+
+        // Configure persistent MongoDB session store
+        app.use(session({
+            secret: process.env.SESSION_SECRET || 'dev-slot-booking-secret',
+            resave: false,
+            saveUninitialized: false,
+            store: MongoStore.create({
+                client: mongoose.connection.getClient(),
+                ttl: 24 * 60 * 60 // 24 hours
+            }),
+            cookie: {
+                secure: isProduction,
+                sameSite: isProduction ? 'none' : 'lax',
+                httpOnly: true,
+                maxAge: 24 * 60 * 60 * 1000 // 24 hours
+            }
+        }));
+
+        // Routes
+        app.use('/api/auth', authRoutes);
+        app.use('/api/dates', dateRoutes);
+
+        // Seed default admin only if it does not exist yet
         const existingAdmin = await Admin.findOne({ username: adminUsername });
-        if (existingAdmin) {
-            existingAdmin.password = adminPassword;
-            await existingAdmin.save();
-            console.log(`✅ Admin password updated from env (username: ${adminUsername})`);
-        } else {
+        if (!existingAdmin) {
             const defaultAdmin = new Admin({
                 username: adminUsername,
                 password: adminPassword
             });
             await defaultAdmin.save();
             console.log(`✅ Default admin created (username: ${adminUsername})`);
+        } else {
+            console.log(`✅ Admin account verified (username: ${adminUsername})`);
         }
 
         // Start server
         app.listen(PORT, () => {
             console.log(`🚀 Server running on http://localhost:${PORT}`);
-            
+
             // Run initial sync after a short delay (5 seconds) to allow the app to fully load
             setTimeout(() => {
                 syncGoogleSheets().catch(err => {

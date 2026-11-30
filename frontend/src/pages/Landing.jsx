@@ -27,7 +27,7 @@ const Landing = () => {
                     </div>
 
                     <div className="hero-image">
-                        <img src="/images/hero-photo.jpg" alt="Jack Jack Photography" />
+                        <img src="/images/hero-photo.webp" alt="Jack Jack Photography" />
                     </div>
                 </div>
 
@@ -63,7 +63,7 @@ const Landing = () => {
                             <div className="about-stats">
                                 <div className="stat-item">
                                     <span className="stat-number">200+</span>
-                                    <span className="stat-label">Khách iu hài hòng</span>
+                                    <span className="stat-label">Khách iu hài lòng</span>
                                 </div>
                                 <div className="stat-item">
                                     <span className="stat-number">50+</span>

@@ -14,7 +14,7 @@ const Admin = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [syncing, setSyncing] = useState(false);
-    const [syncSuccess, setSyncSuccess] = useState(false);
+    const [syncMessage, setSyncMessage] = useState('');
 
     // Modal state
     const [showModal, setShowModal] = useState(false);
@@ -40,6 +40,18 @@ const Admin = () => {
             fetchDates();
         }
     }, [isAuthenticated]);
+
+    useEffect(() => {
+        if (!showModal && !showFsModal) return;
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                if (showModal) closeModal();
+                if (showFsModal) setShowFsModal(false);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [showModal, showFsModal]);
 
     const checkAuth = async () => {
         try {
@@ -159,13 +171,16 @@ const Admin = () => {
         }
     };
 
-    const handleDeleteDate = async (id, e) => {
+    const handleDeleteDate = async (date, e) => {
         if (e) {
             e.preventDefault();
             e.stopPropagation();
         }
+        if (!window.confirm(`Bạn có chắc muốn xóa ngày "${date.name}" không? Hành động này không thể hoàn tác.`)) {
+            return;
+        }
         try {
-            await datesAPI.delete(id);
+            await datesAPI.delete(date._id);
             await fetchDates();
             await refreshDates();
         } catch (err) {
@@ -177,13 +192,14 @@ const Admin = () => {
     const handleSyncSheets = async () => {
         setSyncing(true);
         setError('');
-        setSyncSuccess(false);
+        setSyncMessage('');
         try {
-            await datesAPI.sync();
+            const res = await datesAPI.sync();
             await fetchDates();
             await refreshDates();
-            setSyncSuccess(true);
-            setTimeout(() => setSyncSuccess(false), 5000);
+            const { createdCount = 0, updatedCount = 0 } = res.data || {};
+            setSyncMessage(`✨ Đồng bộ Google Sheets thành công! Tạo mới ${createdCount}, cập nhật ${updatedCount} ngày.`);
+            setTimeout(() => setSyncMessage(''), 5000);
         } catch (err) {
             console.error('Error syncing Google Sheets:', err);
             const errorMsg = err.response?.data?.message || err.message || 'Failed to sync with Google Sheets';
@@ -325,7 +341,7 @@ const Admin = () => {
         <div className="admin-page">
             {/* Date Modal */}
             {showModal && (
-                <div className="modal-overlay" onClick={closeModal}>
+                <div className="modal-overlay" role="dialog" aria-modal="true" onClick={closeModal}>
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
                             <h3>{modalMode === 'create' ? '+ Add Date' : '✏️ Edit Date'}</h3>
@@ -379,7 +395,7 @@ const Admin = () => {
 
             {/* Full Slot Message Modal */}
             {showFsModal && (
-                <div className="modal-overlay" onClick={() => setShowFsModal(false)}>
+                <div className="modal-overlay" role="dialog" aria-modal="true" onClick={() => setShowFsModal(false)}>
                     <div className="modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
                             <h3>🔴 Enable Full Slot</h3>
@@ -427,10 +443,10 @@ const Admin = () => {
                 </div>
             )}
 
-            {syncSuccess && (
+            {syncMessage && (
                 <div className="alert alert-success">
-                    ✨ Đồng bộ lịch từ Google Sheets thành công!
-                    <button onClick={() => setSyncSuccess(false)} className="alert-close">×</button>
+                    {syncMessage}
+                    <button onClick={() => setSyncMessage('')} className="alert-close">×</button>
                 </div>
             )}
 
@@ -495,7 +511,7 @@ const Admin = () => {
                                                             ✏️
                                                         </button>
                                                         <button
-                                                            onClick={(e) => handleDeleteDate(date._id, e)}
+                                                            onClick={(e) => handleDeleteDate(date, e)}
                                                             className="action-btn delete-btn"
                                                             title="Delete"
                                                         >

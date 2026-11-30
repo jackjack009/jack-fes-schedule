@@ -18,8 +18,12 @@ router.post('/login', loginLimiter, async (req, res) => {
     try {
         const { username, password } = req.body;
 
+        if (typeof username !== 'string' || typeof password !== 'string' || !username.trim() || !password) {
+            return res.status(400).json({ message: 'Vui lòng nhập đầy đủ username và password.' });
+        }
+
         // Find admin
-        const admin = await Admin.findOne({ username });
+        const admin = await Admin.findOne({ username: username.trim() });
         if (!admin) {
             return res.status(401).json({ message: 'Sai rồi bạn ơi. Đừng có đoán mò nữa.' });
         }
@@ -53,6 +57,7 @@ router.post('/logout', (req, res) => {
         if (err) {
             return res.status(500).json({ message: 'Could not logout' });
         }
+        res.clearCookie('connect.sid');
         res.json({ message: 'Logout successful' });
     });
 });
